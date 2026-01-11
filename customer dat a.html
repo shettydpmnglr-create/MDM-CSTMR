@@ -1,0 +1,2451 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1"
+    />
+    <title>Samsung Sales Tracker</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --background: 210 100% 98%;
+        --foreground: 222 84% 5%;
+        --card: 0 0% 100%;
+        --card-foreground: 222 84% 5%;
+        --primary: 271 81% 56%;
+        --primary-foreground: 0 0% 100%;
+        --secondary: 210 40% 96%;
+        --secondary-foreground: 222 84% 5%;
+        --muted: 210 40% 96%;
+        --muted-foreground: 215 16% 47%;
+        --accent: 330 75% 55%;
+        --accent-foreground: 0 0% 100%;
+        --destructive: 0 84% 60%;
+        --destructive-foreground: 0 0% 100%;
+        --border: 214 32% 91%;
+        --input: 214 32% 91%;
+        --ring: 271 81% 56%;
+        --radius: 0.5rem;
+      }
+
+      /* Mobile-first responsive design */
+      * {
+        box-sizing: border-box;
+      }
+
+      /* Improve mobile touch targets */
+      @media (max-width: 768px) {
+        button, .btn, input, select, textarea {
+          min-height: 44px;
+          min-width: 44px;
+        }
+      }
+      * {
+        border-color: hsl(var(--border));
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font-family: "Inter", sans-serif;
+        background-color: hsl(var(--background));
+        color: hsl(var(--foreground));
+        -webkit-font-smoothing: antialiased;
+        line-height: 1.6;
+        font-size: 16px; /* Prevent zoom on iOS */
+        -webkit-text-size-adjust: 100%;
+      }
+
+      /* Mobile-optimized app container */
+      .app-container {
+        min-height: 100vh;
+        padding-bottom: 6rem;
+        background: linear-gradient(135deg,
+          hsl(0, 0%, 3%) 0%,
+          hsl(0, 0%, 1%) 25%,
+          hsl(60, 3%, 6%)50%,
+          hsl(60, 3%, 6%) 75%,
+          hsl(0, 0%, 2%) 100%);
+        background-attachment: fixed;
+      }
+
+      /* Safe area support for modern mobile devices */
+      @supports (padding-top: env(safe-area-inset-top)) {
+        .app-container {
+          padding-top: env(safe-area-inset-top);
+        }
+
+        .footer-actions {
+          padding-bottom: calc(1rem + env(safe-area-inset-bottom));
+        }
+
+        .modal-backdrop {
+          padding-top: env(safe-area-inset-top);
+          padding-bottom: env(safe-area-inset-bottom);
+        }
+      }
+
+      /* Additional mobile enhancements */
+      @media (max-width: 768px) {
+        /* Prevent horizontal scroll */
+        body {
+          overflow-x: hidden;
+        }
+
+        /* Better text rendering on mobile */
+        * {
+          -webkit-font-smoothing: antialiased;
+          -moz-osx-font-smoothing: grayscale;
+        }
+
+        /* Enhanced visual hierarchy */
+        h1, h2, h3 {
+          line-height: 1.2;
+        }
+
+        /* Better focus indicators for accessibility */
+        input:focus, select:focus, button:focus {
+          outline: 2px solid hsl(var(--ring));
+          outline-offset: 2px;
+        }
+
+        /* Improved loading states */
+        .btn:disabled {
+          opacity: 0.6;
+          cursor: not-allowed;
+          transform: none !important;
+        }
+      }
+
+      /* Enhanced mobile header */
+      @media (max-width: 768px) {
+        .app-container {
+          padding-bottom: 7rem;
+        }
+
+        header {
+          padding: 0.75rem 0.5rem;
+          position: sticky;
+          top: 0;
+          z-index: 10;
+          background-color: rgba(255, 255, 255, 0.95);
+          backdrop-filter: blur(12px);
+          -webkit-backdrop-filter: blur(12px);
+          border-bottom: 1px solid hsl(var(--border));
+          box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .header-content {
+          max-width: none;
+          margin: 0;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 1rem;
+        }
+
+        .logo-container {
+          display: flex;
+          align-items: center;
+          gap: 0.75rem;
+          min-width: 0;
+          flex: 1;
+        }
+
+        .header-title h1 {
+          font-size: 1.125rem;
+          font-weight: 700;
+        }
+
+        .header-title p {
+          font-size: 0.75rem;
+        }
+
+        .date-badge {
+          font-size: 0.875rem;
+          padding: 0.375rem 0.75rem;
+          white-space: nowrap;
+        }
+      }
+      .app-container {
+        min-height: 100vh;
+        padding-bottom: 6rem;
+      }
+      header {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        background-color: rgba(255, 255, 255, 0.8);
+        backdrop-filter: blur(8px);
+        border-bottom: 1px solid hsl(var(--border));
+        padding: 0.75rem 1rem;
+      }
+      .header-content {
+        max-width: 64rem;
+        margin: 0 auto;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .logo-container {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+      }
+      .logo {
+        height: 2.75rem;
+        width: 2.75rem;
+        background: linear-gradient(135deg,
+          hsl(271 81% 56%) 0%,
+          hsl(330 75% 55%) 50%,
+          hsl(210 100% 50%) 100%);
+        border-radius: 0.75rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: 800;
+        font-size: 1.25rem;
+        box-shadow:
+          0 8px 25px rgba(139, 69, 227, 0.3),
+          inset 0 1px 0 rgba(255, 255, 255, 0.2);
+        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .logo::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg,
+          transparent,
+          rgba(255, 255, 255, 0.3),
+          transparent);
+        transition: left 0.6s;
+      }
+
+      .logo:hover::before {
+        left: 100%;
+      }
+
+      .logo:hover {
+        transform: scale(1.05) rotate(5deg);
+        box-shadow:
+          0 12px 35px rgba(139, 69, 227, 0.4),
+          inset 0 1px 0 rgba(255, 255, 255, 0.3);
+      }
+      .header-title h1 {
+        margin: 0;
+        font-size: 1rem;
+        font-weight: 700;
+        color: hsl(222 47% 11%);
+      }
+      .header-title p {
+        margin: 0;
+        font-size: 0.75rem;
+        color: hsl(215 16% 47%);
+        font-weight: 500;
+      }
+      .date-badge {
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: hsl(215 16% 47%);
+        background-color: hsl(var(--secondary));
+        padding: 0.25rem 0.75rem;
+        border-radius: 9999px;
+      }
+      main {
+        max-width: 64rem;
+        margin: 0 auto;
+        padding: 1.5rem 1rem;
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+      }
+
+      /* Enhanced mobile main content */
+      @media (max-width: 768px) {
+        main {
+          padding: 0.75rem 0.5rem;
+          gap: 1rem;
+        }
+      }
+
+      section {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+        margin-bottom: 1rem;
+      }
+
+      .section-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        cursor: pointer;
+        padding: 1rem 1.25rem;
+        background: linear-gradient(135deg,
+          rgba(255, 255, 255, 0.95) 0%,
+          rgba(255, 255, 255, 0.9) 100%);
+        backdrop-filter: blur(15px);
+        -webkit-backdrop-filter: blur(15px);
+        border: 2px solid transparent;
+        border-radius: 0.75rem;
+        box-shadow:
+          0 4px 20px rgba(0, 0, 0, 0.08),
+          0 0 0 1px rgba(255, 255, 255, 0.2),
+          inset 0 1px 0 rgba(255, 255, 255, 0.3);
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        user-select: none;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .section-header::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg,
+          transparent,
+          rgba(255, 255, 255, 0.4),
+          transparent);
+        transition: left 0.5s;
+      }
+
+      .section-header:hover::before {
+        left: 100%;
+      }
+
+      .section-header:hover {
+        transform: translateY(-2px);
+        box-shadow:
+          0 8px 30px rgba(0, 0, 0, 0.12),
+          0 0 0 1px rgba(255, 255, 255, 0.3),
+          inset 0 1px 0 rgba(255, 255, 255, 0.4);
+        border-color: hsl(var(--ring));
+      }
+
+      .section-toggle {
+        transition: transform 0.2s ease;
+        margin-left: 0.5rem;
+      }
+
+      .section-header.collapsed .section-toggle {
+        transform: rotate(180deg);
+      }
+
+      .section-content {
+        display: block;
+        animation: slideDown 0.3s ease-out;
+      }
+
+      .section-content.collapsed {
+        display: none;
+      }
+
+      @keyframes slideDown {
+        from {
+          opacity: 0;
+          transform: translateY(-10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* Mobile section enhancements */
+      @media (max-width: 768px) {
+        section {
+          gap: 1rem;
+        }
+
+        .section-header {
+          display: flex;
+          align-items: flex-start;
+          justify-content: space-between;
+          gap: 1rem;
+          margin-bottom: 0.5rem;
+        }
+
+        .section-title {
+          display: flex;
+          align-items: center;
+          gap: 0.5rem;
+          min-width: 0;
+          flex: 1;
+        }
+
+        .section-title h2 {
+          font-size: 1rem;
+          font-weight: 700;
+          margin: 0;
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
+      }
+      .section-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        cursor: pointer;
+        padding: 0.5rem 0;
+        transition: background-color 0.2s ease;
+      }
+
+      .section-header:hover {
+        background-color: hsl(var(--muted));
+        border-radius: 0.375rem;
+        margin: 0 -0.5rem;
+        padding: 0.5rem;
+      }
+
+      .section-content {
+        max-height: 0;
+        overflow: hidden;
+        transition: max-height 0.3s ease-in-out;
+      }
+
+      .section-content.expanded {
+        max-height: 2000px; /* Large enough to contain all content */
+      }
+
+      .section-toggle {
+        transition: transform 0.2s ease;
+        margin-right: 0.5rem;
+      }
+
+      .section-toggle.collapsed {
+        transform: rotate(-90deg);
+      }
+      .section-title {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+      .section-title h2 {
+        margin: 0;
+        font-size: 1.125rem;
+        font-weight: 700;
+        color: hsl(222 47% 11%);
+      }
+      .badge {
+        padding: 0.375rem 1rem;
+        border-radius: 2rem;
+        font-size: 0.875rem;
+        font-weight: 700;
+        border: 2px solid transparent;
+        position: relative;
+        overflow: hidden;
+        background: linear-gradient(135deg,
+          rgba(255, 255, 255, 0.9) 0%,
+          rgba(255, 255, 255, 0.8) 100%);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        box-shadow:
+          0 4px 15px rgba(0, 0, 0, 0.1),
+          inset 0 1px 0 rgba(255, 255, 255, 0.2);
+        transition: all 0.3s ease;
+      }
+
+      .badge-blue {
+        background: linear-gradient(135deg,
+          hsl(210 100% 85%) 0%,
+          hsl(221 83% 65%) 100%);
+        color: white;
+        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+        box-shadow:
+          0 4px 15px rgba(59, 130, 246, 0.3),
+          inset 0 1px 0 rgba(255, 255, 255, 0.2);
+      }
+
+      .badge-blue:hover {
+        transform: translateY(-1px);
+        box-shadow:
+          0 6px 20px rgba(59, 130, 246, 0.4),
+          inset 0 1px 0 rgba(255, 255, 255, 0.3);
+      }
+
+      .badge-emerald {
+        background: linear-gradient(135deg,
+          hsl(150 100% 75%) 0%,
+          hsl(160 84% 45%) 100%);
+        color: white;
+        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+        box-shadow:
+          0 4px 15px rgba(16, 185, 129, 0.3),
+          inset 0 1px 0 rgba(255, 255, 255, 0.2);
+      }
+
+      .badge-emerald:hover {
+        transform: translateY(-1px);
+        box-shadow:
+          0 6px 20px rgba(16, 185, 129, 0.4),
+          inset 0 1px 0 rgba(255, 255, 255, 0.3);
+      }
+      .card {
+        background-color: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        border: 2px solid transparent;
+        border-radius: 1rem;
+        box-shadow:
+          0 8px 32px rgba(31, 38, 135, 0.15),
+          0 0 0 1px rgba(255, 255, 255, 0.1),
+          inset 0 1px 0 rgba(255, 255, 255, 0.2);
+        overflow: hidden;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+      }
+
+      .card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg,
+          hsl(271 81% 56%),
+          hsl(330 75% 55%),
+          hsl(210 100% 50%),
+          hsl(160 84% 39%),
+          hsl(45 93% 50%));
+        border-radius: 1rem 1rem 0 0;
+      }
+
+      /* Enhanced mobile cards */
+      @media (max-width: 768px) {
+        .card {
+          border-radius: 0.75rem;
+          box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+          margin: 0 -0.25rem;
+        }
+
+        .card:hover {
+          box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+      }
+
+      .table-container {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+
+      /* Enhanced mobile table */
+      @media (max-width: 768px) {
+        .table-container {
+          border-radius: 0.5rem;
+          margin: 0 -0.5rem;
+          padding: 0 0.5rem;
+        }
+
+        table {
+          font-size: 0.75rem;
+          min-width: 100%;
+          max-width: 100%;
+          width: auto;
+          table-layout: fixed;
+        }
+
+        th, td {
+          padding: 0.375rem 0.25rem;
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
+
+        th {
+          font-size: 0.7rem;
+          font-weight: 700;
+          text-transform: uppercase;
+          letter-spacing: 0.025em;
+        }
+
+        td {
+          font-size: 0.75rem;
+        }
+
+        /* Make columns more compact */
+        th:nth-child(1), td:nth-child(1) { width: 25%; min-width: 80px; } /* Model */
+        th:nth-child(2), td:nth-child(2) { width: 15%; min-width: 50px; } /* SS */
+        th:nth-child(3), td:nth-child(3) { width: 15%; min-width: 50px; } /* SO */
+        th:nth-child(4), td:nth-child(4) { width: 15%; min-width: 50px; } /* PA */
+        th:nth-child(5), td:nth-child(5) { width: 15%; min-width: 50px; } /* OT */
+        th:nth-child(6), td:nth-child(6) { width: 20%; min-width: 70px; } /* Value */
+
+        /* Sticky first column for better UX */
+        th:first-child, td:first-child {
+          position: sticky;
+          left: 0;
+          background-color: hsl(var(--muted));
+          z-index: 2;
+          box-shadow: 2px 0 4px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Make input fields more compact */
+        td input {
+          font-size: 0.75rem;
+          padding: 0.25rem;
+          height: 1.75rem;
+        }
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.875rem;
+      }
+      th {
+        background: linear-gradient(135deg,
+          rgba(139, 69, 227, 0.1) 0%,
+          rgba(59, 130, 246, 0.1) 100%);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        padding: 1rem 0.75rem;
+        text-align: center;
+        font-weight: 700;
+        color: hsl(222 84% 5%);
+        border-bottom: 2px solid hsl(var(--ring));
+        text-shadow: 0 1px 2px rgba(255, 255, 255, 0.5);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+      }
+      th:first-child {
+        text-align: left;
+        position: sticky;
+        left: 0;
+        z-index: 2;
+        background-color: hsl(var(--muted));
+      }
+      td {
+        padding: 0.5rem;
+        border-bottom: 1px solid hsl(var(--border));
+        text-align: center;
+      }
+      td:first-child {
+        text-align: left;
+        font-weight: 500;
+        color: hsl(222 47% 11%);
+        position: sticky;
+        left: 0;
+        z-index: 1;
+        background-color: white;
+      }
+      input {
+        width: 100%;
+        height: 2.5rem;
+        padding: 0 0.75rem;
+        border: 2px solid hsl(var(--input));
+        border-radius: 0.5rem;
+        font-size: 0.875rem;
+        text-align: center;
+        font-family: inherit;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        background: linear-gradient(135deg,
+          rgba(255, 255, 255, 0.9) 0%,
+          rgba(255, 255, 255, 0.8) 100%);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        box-shadow:
+          0 2px 10px rgba(0, 0, 0, 0.05),
+          inset 0 1px 0 rgba(255, 255, 255, 0.2);
+      }
+
+      input:focus {
+        border-color: hsl(var(--ring));
+        box-shadow:
+          0 0 0 3px rgba(139, 69, 227, 0.1),
+          0 4px 20px rgba(139, 69, 227, 0.15),
+          inset 0 1px 0 rgba(255, 255, 255, 0.3);
+        transform: translateY(-1px);
+      }
+
+      /* Enhanced mobile inputs */
+      @media (max-width: 768px) {
+        input {
+          height: 2.5rem;
+          padding: 0 0.75rem;
+          font-size: 16px; /* Prevent zoom on iOS */
+          border-radius: 0.5rem;
+          border-width: 2px;
+        }
+
+        input:focus {
+          outline: none;
+          border-color: hsl(var(--ring));
+          box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+          transform: translateY(-1px);
+        }
+      }
+
+      input:focus {
+        outline: none;
+        border-color: hsl(var(--ring));
+        box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.1);
+      }
+      input[type="number"] {
+        -moz-appearance: textfield;
+        appearance: textfield;
+      }
+      input::-webkit-outer-spin-button,
+      input::-webkit-inner-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+      }
+      .bg-highlight {
+        background-color: hsl(210 100% 98%);
+      }
+      .input-highlight {
+        border-color: hsl(210 100% 92%);
+        color: hsl(221 83% 53%);
+        font-weight: 600;
+      }
+      .grid-inputs {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1rem;
+        padding: 1rem;
+      }
+
+      /* Enhanced mobile grid */
+      @media (max-width: 768px) {
+        .grid-inputs {
+          grid-template-columns: 1fr;
+          gap: 1rem;
+          padding: 1rem 0.75rem;
+        }
+      }
+
+      @media (min-width: 768px) {
+        .grid-inputs {
+          grid-template-columns: repeat(5, 1fr);
+        }
+      }
+      .form-field {
+        display: flex;
+        flex-direction: column;
+        gap: 0.375rem;
+      }
+
+      /* Enhanced mobile form fields */
+      @media (max-width: 768px) {
+        .form-field {
+          gap: 0.5rem;
+        }
+      }
+
+      .form-label {
+        font-size: 0.75rem;
+        font-weight: 700;
+        color: hsl(215 16% 47%);
+        text-transform: uppercase;
+        letter-spacing: 0.025em;
+      }
+
+      /* Enhanced mobile form labels */
+      @media (max-width: 768px) {
+        .form-label {
+          font-size: 0.8rem;
+          letter-spacing: 0.05em;
+        }
+      }
+
+      .summary-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+        padding: 1.5rem;
+        padding-bottom: 8rem; /* Extra padding to prevent datalist dropdown from being hidden behind footer */
+        background: linear-gradient(135deg,
+          rgba(255, 255, 255, 0.8) 0%,
+          rgba(255, 255, 255, 0.6) 100%);
+        backdrop-filter: blur(15px);
+        -webkit-backdrop-filter: blur(15px);
+        border-radius: 1rem;
+        border: 2px solid rgba(255, 255, 255, 0.2);
+        box-shadow:
+          0 8px 32px rgba(0, 0, 0, 0.1),
+          inset 0 1px 0 rgba(255, 255, 255, 0.3);
+      }
+
+      /* Enhanced mobile summary grid */
+      @media (max-width: 768px) {
+        .summary-grid {
+          gap: 1rem;
+          padding: 1.25rem 0.75rem 8rem; /* Extra bottom padding for datalist */
+          grid-template-columns: 1fr;
+        }
+      }
+
+      @media (min-width: 768px) {
+        .summary-grid {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+      textarea {
+        width: 100%;
+        min-height: 5rem;
+        padding: 0.625rem;
+        border: 1px solid hsl(var(--input));
+        border-radius: 0.375rem;
+        font-size: 0.875rem;
+        font-family: inherit;
+        resize: none;
+      }
+
+      .multi-select {
+        width: 100%;
+        min-height: 10rem;
+        max-height: 25rem;
+        padding: 0.5rem;
+        border: 1px solid hsl(var(--input));
+        border-radius: 0.375rem;
+        font-size: 0.875rem;
+        font-family: inherit;
+        background-color: white;
+        transition: border-color 0.15s ease;
+        overflow-y: auto;
+      }
+
+      /* Enhanced mobile multi-select */
+      @media (max-width: 768px) {
+        .multi-select {
+          min-height: 12rem;
+          max-height: 20rem;
+          padding: 0.75rem;
+          font-size: 16px; /* Prevent zoom on iOS */
+          border-radius: 0.5rem;
+          border-width: 2px;
+          background: linear-gradient(to bottom, white, hsl(210 40% 98%));
+          overflow-y: auto;
+        }
+
+        .multi-select:focus {
+          outline: none;
+          border-color: hsl(var(--ring));
+          box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+          background-color: white;
+          transform: translateY(-1px);
+        }
+      }
+
+      .multi-select:focus {
+        outline: none;
+        border-color: hsl(var(--ring));
+        box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.1);
+      }
+
+      .datalist-input {
+        width: 100%;
+        height: 2.5rem;
+        padding: 0.5rem;
+        border: 1px solid hsl(var(--input));
+        border-radius: 0.375rem;
+        font-size: 0.875rem;
+        font-family: inherit;
+        transition: border-color 0.15s ease;
+        background-color: white;
+        position: relative;
+      }
+
+      /* Enhanced mobile datalist input */
+      @media (max-width: 768px) {
+        .datalist-input {
+          height: 3rem;
+          padding: 0.75rem;
+          font-size: 16px; /* Prevent zoom on iOS */
+          border-radius: 0.5rem;
+          border-width: 2px;
+        }
+
+        .datalist-input:focus {
+          outline: none;
+          border-color: hsl(var(--ring));
+          box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+          transform: translateY(-1px);
+        }
+
+        .datalist-container .btn {
+          height: 3rem;
+          font-size: 0.9rem;
+          padding: 0 0.75rem;
+          pointer-events: auto !important;
+          cursor: pointer !important;
+        }
+
+        #selected-av-models, #selected-ha-models {
+          padding: 0.75rem;
+          font-size: 0.8rem;
+        }
+      }
+
+      .datalist-input:focus {
+        outline: none;
+        border-color: hsl(var(--ring));
+        box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.1);
+      }
+
+      /* Ensure datalist dropdown appears above other content but below footer */
+      .datalist-container {
+        position: relative;
+        z-index: 15;
+      }
+
+      .datalist-input:focus {
+        z-index: 16;
+      }
+
+      .multi-select option {
+        padding: 0.25rem;
+        margin-bottom: 0.125rem;
+      }
+
+      /* Enhanced mobile select options */
+      @media (max-width: 768px) {
+        .multi-select option {
+          padding: 0.5rem 0.75rem;
+          margin: 0.125rem 0;
+          border-radius: 0.25rem;
+          transition: background-color 0.15s ease;
+        }
+
+        .multi-select option:hover {
+          background-color: hsl(210 100% 96%);
+          color: hsl(221 83% 53%);
+        }
+
+        .multi-select option:checked {
+          background-color: hsl(210 100% 92%);
+          color: hsl(221 83% 53%);
+          font-weight: 600;
+        }
+      }
+
+      /* Instruction text for multi-select */
+      .multi-select-instruction {
+        font-size: 0.75rem;
+        color: hsl(215 16% 47%);
+        margin-top: 0.25rem;
+        font-style: italic;
+      }
+
+      /* Enhanced mobile instructions */
+      @media (max-width: 768px) {
+        .multi-select-instruction {
+          font-size: 0.8rem;
+          margin-top: 0.5rem;
+          text-align: center;
+        }
+      }
+      .footer-actions {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background: linear-gradient(135deg,
+          rgba(255, 255, 255, 0.95) 0%,
+          rgba(255, 255, 255, 0.9) 100%);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border-top: 3px solid;
+        border-image: linear-gradient(90deg,
+          hsl(271 81% 56%),
+          hsl(330 75% 55%),
+          hsl(210 100% 50%),
+          hsl(160 84% 39%),
+          hsl(45 93% 50%)) 1;
+        padding: 0.75rem 1rem;
+        box-shadow:
+          0 -8px 32px rgba(0, 0, 0, 0.15),
+          0 0 0 1px rgba(255, 255, 255, 0.2),
+          inset 0 1px 0 rgba(255, 255, 255, 0.3);
+        z-index: 20;
+      }
+
+      /* Enhanced mobile footer */
+      @media (max-width: 768px) {
+        .footer-actions {
+          padding: 0.5rem 0.375rem;
+          box-shadow: 0 -8px 16px rgba(0, 0, 0, 0.1);
+          border-top: 2px solid hsl(var(--border));
+        }
+      }
+
+      .actions-container {
+        max-width: 64rem;
+        margin: 0 auto;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 1rem;
+        flex-wrap: wrap;
+      }
+
+      /* Enhanced desktop horizontal buttons */
+      .actions-container .btn {
+        justify-content: center;
+        padding: 0 2rem;
+        font-size: 1rem;
+        font-weight: 600;
+        min-width: 140px;
+        flex-shrink: 0;
+      }
+
+      /* Enhanced mobile actions container */
+      @media (max-width: 768px) {
+        .actions-container {
+          gap: 0.75rem;
+          padding: 0 0.5rem;
+        }
+
+        .actions-container .btn {
+          justify-content: center;
+          padding: 0 1.5rem;
+          font-size: 0.9rem;
+          font-weight: 600;
+          flex: 1;
+          min-width: 120px;
+        }
+      }
+      .btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        height: 2.5rem;
+        border: none;
+        border-radius: 0.5rem;
+        font-size: 0.9rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        position: relative;
+        overflow: hidden;
+      }
+
+      /* Enhanced mobile buttons */
+      @media (max-width: 768px) {
+        .btn {
+          height: 3rem;
+          font-size: 0.9rem;
+          font-weight: 600;
+          border-radius: 0.5rem;
+          padding: 0 1rem;
+          box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+          -webkit-tap-highlight-color: transparent;
+        }
+
+        .btn:active {
+          transform: scale(0.95);
+          box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+        }
+      }
+
+      .btn-primary {
+        background: linear-gradient(135deg,
+          hsl(271 81% 56%) 0%,
+          hsl(330 75% 55%) 100%);
+        color: white;
+        box-shadow:
+          0 8px 25px rgba(139, 69, 227, 0.3),
+          inset 0 1px 0 rgba(255, 255, 255, 0.2);
+        border: 2px solid transparent;
+        background-clip: padding-box;
+        position: relative;
+      }
+
+      .btn-primary::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg,
+          transparent,
+          rgba(255, 255, 255, 0.2),
+          transparent);
+        transition: left 0.5s;
+      }
+
+      .btn-primary:hover::before {
+        left: 100%;
+      }
+
+      /* Enhanced mobile primary button */
+      @media (max-width: 768px) {
+        .btn-primary {
+          background: linear-gradient(135deg, hsl(var(--primary)), hsl(221 83% 48%));
+          box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+        }
+
+        .btn-primary:active {
+          background: linear-gradient(135deg, hsl(221 83% 48%), hsl(221 83% 53%));
+          box-shadow: 0 2px 8px rgba(37, 99, 235, 0.4);
+        }
+      }
+
+      .btn-primary:active {
+        transform: scale(0.98);
+        background-color: hsl(221 83% 48%);
+      }
+
+      .btn-outline {
+        background: linear-gradient(135deg,
+          rgba(255, 255, 255, 0.95) 0%,
+          rgba(255, 255, 255, 0.9) 100%);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        border: 2px solid hsl(var(--ring));
+        color: hsl(var(--ring));
+        box-shadow:
+          0 4px 15px rgba(0, 0, 0, 0.1),
+          inset 0 1px 0 rgba(255, 255, 255, 0.2);
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      .btn-outline:hover {
+        background: linear-gradient(135deg,
+          hsl(var(--ring)) 0%,
+          hsl(271 81% 56%) 100%);
+        color: white;
+        transform: translateY(-2px);
+        box-shadow:
+          0 8px 25px rgba(139, 69, 227, 0.3),
+          inset 0 1px 0 rgba(255, 255, 255, 0.2);
+      }
+
+      /* Enhanced mobile outline button */
+      @media (max-width: 768px) {
+        .btn-outline {
+          border-width: 2px;
+          background: linear-gradient(135deg, white, hsl(210 40% 98%));
+          border-color: hsl(var(--border));
+        }
+
+        .btn-outline:active {
+          background-color: hsl(var(--secondary));
+          border-color: hsl(215 16% 47%);
+        }
+      }
+
+      .btn-outline:active {
+        background-color: hsl(var(--secondary));
+      }
+
+      /* Modal Styles */
+      .modal-backdrop {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background-color: rgba(0, 0, 0, 0.5);
+        backdrop-filter: blur(4px);
+        z-index: 50;
+        align-items: center;
+        justify-content: center;
+        padding: 1rem;
+      }
+
+      /* Enhanced mobile modal backdrop */
+      @media (max-width: 768px) {
+        .modal-backdrop {
+          padding: 0.5rem;
+          background-color: rgba(0, 0, 0, 0.6);
+          backdrop-filter: blur(8px);
+          -webkit-backdrop-filter: blur(8px);
+        }
+      }
+
+      .modal-backdrop.open {
+        display: flex;
+      }
+
+      .modal-content {
+        background-color: white;
+        width: 100%;
+        max-width: 32rem;
+        max-height: 90vh;
+        border-radius: 0.75rem;
+        display: flex;
+        flex-direction: column;
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+      }
+
+      /* Enhanced mobile modal content */
+      @media (max-width: 768px) {
+        .modal-content {
+          max-width: 100%;
+          max-height: 95vh;
+          border-radius: 1rem;
+          margin: 0.5rem;
+          box-shadow: 0 25px 40px rgba(0, 0, 0, 0.2);
+        }
+      }
+      .modal-header {
+        padding: 1rem 1.25rem;
+        border-bottom: 1px solid hsl(var(--border));
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      /* Enhanced mobile modal header */
+      @media (max-width: 768px) {
+        .modal-header {
+          padding: 1.25rem 1.5rem 1rem;
+          border-bottom: 2px solid hsl(var(--border));
+        }
+      }
+
+      .modal-header h3 {
+        margin: 0;
+        font-size: 1.125rem;
+        font-weight: 700;
+      }
+
+      /* Enhanced mobile modal title */
+      @media (max-width: 768px) {
+        .modal-header h3 {
+          font-size: 1.25rem;
+          font-weight: 800;
+        }
+      }
+
+      .modal-body {
+        flex: 1;
+        overflow-y: auto;
+        padding: 1.25rem;
+      }
+
+      /* Enhanced mobile modal body */
+      @media (max-width: 768px) {
+        .modal-body {
+          padding: 1.5rem;
+          -webkit-overflow-scrolling: touch;
+        }
+      }
+
+      .report-textarea {
+        width: 100%;
+        height: 60vh;
+        background-color: hsl(var(--muted));
+        border: 1px solid hsl(var(--border));
+        border-radius: 0.375rem;
+        padding: 1rem;
+        font-family: monospace;
+        font-size: 0.75rem;
+        line-height: 1.5;
+        white-space: pre;
+        resize: none;
+      }
+
+      /* Enhanced mobile textarea */
+      @media (max-width: 768px) {
+        .report-textarea {
+          height: 50vh;
+          padding: 1.25rem;
+          font-size: 0.8rem;
+          border-radius: 0.5rem;
+          border-width: 2px;
+          background: linear-gradient(to bottom, hsl(var(--muted)), hsl(210 40% 96%));
+        }
+      }
+
+      .modal-footer {
+        padding: 1rem 1.25rem;
+        border-top: 1px solid hsl(var(--border));
+        display: flex;
+        justify-content: flex-end;
+        gap: 0.75rem;
+      }
+
+      /* Enhanced mobile modal footer */
+      @media (max-width: 768px) {
+        .modal-footer {
+          padding: 1.25rem 1.5rem;
+          border-top: 2px solid hsl(var(--border));
+          gap: 1rem;
+          flex-direction: column;
+        }
+
+        .modal-footer button {
+          width: 100%;
+          height: 3rem;
+          font-size: 1rem;
+          font-weight: 600;
+        }
+      }
+
+    </style>
+  </head>
+  <body>
+    <div class="app-container">
+      <header>
+        <div class="header-content">
+          <div class="logo-container">
+            <div class="logo">S</div>
+            <div class="header-title">
+              <h1>Samsung Sales</h1>
+              <p>AV & HA Tracker</p>
+            </div>
+          </div>
+          <div id="current-date" class="date-badge"></div>
+        </div>
+      </header>
+
+      <main>
+        <!-- Panel Sales Section -->
+        <section>
+          <div class="section-header collapsed" data-section="panel">
+            <div class="section-title">
+              <svg
+                class="section-toggle"
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                style="color: hsl(215 16% 47%)"
+              >
+                <path d="m6 9 6 6 6-6"/>
+              </svg>
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                style="color: hsl(var(--primary))"
+              >
+                <rect width="20" height="15" x="2" y="3" rx="2" ry="2" />
+                <path d="M7 21h10" />
+                <path d="M12 18v3" />
+              </svg>
+              <h2>Panel Sales</h2>
+            </div>
+          </div>
+          <div class="section-content collapsed">
+            <div class="card">
+            <div class="table-container">
+              <table id="panel-table">
+                <thead>
+                  <tr>
+                    <th>Model</th>
+                    <th class="bg-highlight">SS</th>
+                    <th>SO</th>
+                    <th>PA</th>
+                    <th>OT</th>
+                    <th>Value</th>
+                  </tr>
+                </thead>
+                <tbody id="panel-body"></tbody>
+              </table>
+            </div>
+          </div>
+          </div>
+        </section>
+
+        <!-- Audio Sales Section -->
+        <section>
+          <div class="section-header collapsed" data-section="audio">
+            <div class="section-title">
+              <svg
+                class="section-toggle collapsed"
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                style="color: hsl(215 16% 47%)"
+              >
+                <path d="m6 9 6 6 6-6"/>
+              </svg>
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                style="color: hsl(160 84% 39%)"
+              >
+                <rect width="16" height="20" x="4" y="2" rx="2" ry="2" />
+                <circle cx="12" cy="14" r="4" />
+                <line x1="12" x2="12" y1="6" y2="6" />
+              </svg>
+              <h2>Audio Sales</h2>
+            </div>
+          </div>
+          <div class="section-content collapsed">
+            <div class="card">
+              <div class="table-container">
+                <table id="audio-table">
+                  <thead>
+                    <tr>
+                      <th>Type</th>
+                      <th class="bg-highlight">SS</th>
+                      <th>LG</th>
+                      <th>SO</th>
+                      <th>OT</th>
+                      <th>Value</th>
+                    </tr>
+                  </thead>
+                  <tbody id="audio-body">
+                    <tr>
+                      <td>Audio</td>
+                      <td class="bg-highlight"><input type="number" id="audio-ss" class="input-highlight" value="0"></td>
+                      <td><input type="number" id="audio-lg" value="0"></td>
+                      <td><input type="number" id="audio-so" value="0"></td>
+                      <td><input type="number" id="audio-ot" value="0"></td>
+                      <td><input type="number" id="audio-value" placeholder="₹"></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- HA Sales Section -->
+        <section>
+          <div class="section-header collapsed" data-section="ha">
+            <div class="section-title">
+              <svg
+                class="section-toggle collapsed"
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                style="color: hsl(215 16% 47%)"
+              >
+                <path d="m6 9 6 6 6-6"/>
+              </svg>
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                style="color: hsl(262 83% 58%)"
+              >
+                <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+                <polyline points="9 22 9 12 15 12 15 22" />
+              </svg>
+              <h2>HA Sales</h2>
+            </div>
+          </div>
+          <div class="section-content collapsed">
+            <div class="card">
+            <div class="table-container">
+              <table id="ha-table">
+                <thead>
+                  <tr>
+                    <th>Category</th>
+                    <th class="bg-highlight">SS</th>
+                    <th>LG</th>
+                    <th>GO</th>
+                    <th>OT</th>
+                    <th>Value</th>
+                  </tr>
+                </thead>
+                <tbody id="ha-body"></tbody>
+              </table>
+            </div>
+          </div>
+          </div>
+        </section>
+
+        <!-- Summary Section -->
+        <section>
+          <div class="section-header">
+            <div class="section-title">
+              <h2>Summary & Details</h2>
+            </div>
+          </div>
+          <div class="card">
+            <div class="summary-grid">
+              <div style="display: flex; flex-direction: column; gap: 1rem">
+              </div>
+              <div style="display: flex; flex-direction: column; gap: 1rem">
+                <div class="form-field datalist-container">
+                  <span class="form-label">AV Models Sold</span>
+                  <div style="display: flex; gap: 0.5rem; align-items: stretch;">
+                    <input
+                      type="text"
+                      id="av-models-sold"
+                      class="datalist-input"
+                      list="av-models-list"
+                      placeholder="Type model number..."
+                      style="flex: 1;"
+                    />
+                    <button
+                      type="button"
+                      id="add-av-model-btn"
+                      class="btn btn-primary"
+                      style="height: 2.5rem; padding: 0 1rem; white-space: nowrap;"
+                    >
+                      Add Model
+                    </button>
+                  </div>
+                  <datalist id="av-models-list">
+                  </datalist>
+                  <div id="selected-av-models" style="margin-top: 0.75rem; padding: 0.75rem 1rem; background: linear-gradient(135deg, rgba(139, 69, 227, 0.1) 0%, rgba(59, 130, 246, 0.1) 100%); border: 2px solid rgba(139, 69, 227, 0.2); border-radius: 0.75rem; min-height: 2.5rem; font-size: 0.875rem; backdrop-filter: blur(10px); box-shadow: 0 4px 15px rgba(139, 69, 227, 0.1);">
+                    <strong style="color: hsl(271 81% 56%);">📺 Selected AV Models:</strong><br>
+                    <span id="selected-av-models-list" style="color: hsl(222 84% 5%); font-weight: 500;">None</span>
+                  </div>
+                </div>
+                <div class="form-field datalist-container">
+                  <span class="form-label">HA Categories Sold</span>
+                  <div style="display: flex; gap: 0.5rem; align-items: stretch;">
+                    <input
+                      type="text"
+                      id="ha-models-input"
+                      class="datalist-input"
+                      list="ha-models-list"
+                      placeholder="Type model number..."
+                      style="flex: 1;"
+                    />
+                    <button
+                      type="button"
+                      id="add-ha-model-btn"
+                      class="btn btn-primary"
+                      style="height: 2.5rem; padding: 0 1rem; white-space: nowrap;"
+                    >
+                      Add Model
+                    </button>
+                  </div>
+                  <datalist id="ha-models-list">
+                  </datalist>
+                  <div id="selected-ha-models" style="margin-top: 0.75rem; padding: 0.75rem 1rem; background: linear-gradient(135deg, rgba(16, 185, 129, 0.1) 0%, rgba(245, 158, 11, 0.1) 100%); border: 2px solid rgba(16, 185, 129, 0.2); border-radius: 0.75rem; min-height: 2.5rem; font-size: 0.875rem; backdrop-filter: blur(10px); box-shadow: 0 4px 15px rgba(16, 185, 129, 0.1);">
+                    <strong style="color: hsl(160 84% 39%);">🏠 Selected HA Models:</strong><br>
+                    <span id="selected-models-list" style="color: hsl(222 84% 5%); font-weight: 500;">None</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <div class="footer-actions">
+        <div class="actions-container">
+          <button id="save-btn" class="btn btn-primary">
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path
+                d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"
+              />
+              <circle cx="12" cy="13" r="3" />
+              <path d="M7 3v5h8V3" />
+            </svg>
+            Save Today
+          </button>
+          <button id="clear-btn" class="btn btn-outline">
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M3 6h18" />
+              <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
+              <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
+              <line x1="10" x2="10" y1="11" y2="17" />
+              <line x1="14" x2="14" y1="11" y2="17" />
+            </svg>
+            Clear Data
+          </button>
+          <button id="report-btn" class="btn btn-outline">
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path
+                d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"
+              />
+              <path d="M14 2v4a2 2 0 0 0 2 2h4" />
+              <path d="M10 9H8" />
+              <path d="M13 13H8" />
+              <path d="M13 17H8" />
+            </svg>
+            Report
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal -->
+    <div id="modal" class="modal-backdrop">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3>WhatsApp Report</h3>
+          <button
+            id="close-modal"
+            style="
+              background: none;
+              border: none;
+              cursor: pointer;
+              padding: 0.5rem;
+              color: hsl(215 16% 47%);
+            "
+          >
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M18 6 6 18" />
+            <path d="m6 6 12 12" />
+          </svg>
+        </button>
+        </div>
+        <div class="modal-body">
+          <textarea id="report-text" class="report-textarea"></textarea>
+        </div>
+        <div class="modal-footer">
+          <button
+            id="modal-close-btn"
+            class="btn btn-outline"
+            style="height: 2.5rem; padding: 0 1rem; font-size: 0.875rem"
+          >
+            Close
+          </button>
+          <button
+            id="copy-btn"
+            class="btn btn-primary"
+            style="
+              height: 2.5rem;
+              padding: 0 1.25rem;
+              font-size: 0.875rem;
+              background-color: hsl(222 47% 11%);
+            "
+          >
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              style="margin-right: 0.25rem"
+            >
+              <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+              <path
+                d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"
+              />
+            </svg>
+            Copy Text
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // State
+      const MODELS = [
+        "32 Basic", "32 Smart", "43 FHD", "43 UHD", "50 UHD",
+        "55 UHD", "65 UHD", "75 UHD", "50 QLED", "55 QLED",
+        "65 QLED", "75 QLED", "All OLED",
+      ];
+      const HA_CATEGORIES = [
+        "SBS", "CBU", "FF", "DC", "FLT", "TL", "SA", "MO", "AC",
+      ];
+
+      // Models for sold dropdowns
+      const TV_MODELS_SOLD = [
+        "43U8100F", "43U8600F", "43U8400F", "43F5500F", "50U8400F",
+        "55Q7F", "55LS03F", "55U8400F", "65Q60B", "HW-Q600C",
+        "HW-B750F", "MX-T40"
+      ];
+
+      const HA_MODELS_SOLD = [
+        "AR60F19D13W", "AR60F19D1ZW", "AR50F18D13H", "AR50F19D1ZH",
+        "MC32A7056CK/TL", "MC28A5145VK/TL", "MC28A5013AK/TL", "MC23A3515AK/TL",
+        "WA80F10B3N", "WA80F10S2B", "WA80F08H2B", "WA80F08S2C", "WA80F08E2C",
+        "WA70BG4441BY", "WW70R22EK0X", "WW90G5U24AS", "WW120G5B24AB",
+        "WW80T504DAB", "WT70C3000RR", "WT75B3200GD", "RT41DG6A2BB1HL",
+        "RT34DG5A2BBXHL", "RT34DG5A4DB1HL", "RT28C3042S8/HL", "RT28C3732S8/HL",
+        "RS76CG8103B1HL", "RF57A5032B1/TL", "RT56DG7A6AB1TL",
+        "RT80F51C2BHL", "RT80F51C2FHL"
+      ];
+
+      let state = {
+        panel: {},
+        panelValues: {},
+        audio: { ss: 0, lg: 0, so: 0, ot: 0 },
+        audioValue: 0,
+        ha: {},
+        haValues: {},
+        avValue: 0,
+        haValue: 0,
+        avModels: "",
+        haModels: "",
+      };
+
+      // Init State
+      MODELS.forEach((m) => {
+        state.panel[m] = { ss: 0, so: 0, pa: 0, ot: 0 };
+        state.panelValues[m] = 0;
+      });
+      HA_CATEGORIES.forEach((h) => {
+        state.ha[h] = { ss: 0, lg: 0, go: 0, ot: 0 };
+        state.haValues[h] = 0;
+      });
+
+      // Utils
+      const getTodayDate = () => new Date();
+      const getKey = () => `AV_MTD_${getTodayDate().getFullYear()}_${getTodayDate().getMonth()}`;
+      
+      // Fix: Use local date for "today", not UTC
+      const getTodayStr = () => {
+          const d = getTodayDate();
+          const year = d.getFullYear();
+          const month = String(d.getMonth() + 1).padStart(2, '0');
+          const day = String(d.getDate()).padStart(2, '0');
+          return `${year}-${month}-${day}`;
+      };
+
+      const formatNum = (n) => new Intl.NumberFormat("en-IN").format(n || 0);
+      const pad = (s, l) => String(s).padEnd(l);
+      const fmt = (n) => String(n || 0);
+      const getSelectedOptions = (element) => {
+        if (element.tagName === 'SELECT') {
+          const selected = Array.from(element.selectedOptions).map(option => option.value);
+          return selected.length > 0 ? selected.join('\n') : '';
+        } else if (element.tagName === 'INPUT' || element.tagName === 'TEXTAREA') {
+          return element.value || '';
+        }
+        return '';
+      };
+      const setSelectedOptions = (element, values) => {
+        if (element.tagName === 'SELECT') {
+          const valueArray = values ? values.split('\n').map(v => v.trim()) : [];
+          Array.from(element.options).forEach(option => {
+            option.selected = valueArray.includes(option.value);
+          });
+        } else if (element.tagName === 'INPUT' || element.tagName === 'TEXTAREA') {
+          element.value = values || '';
+        }
+      };
+
+      // DOM Elements
+      const panelBody = document.getElementById("panel-body");
+      const haBody = document.getElementById("ha-body");
+      const audioSS = document.getElementById("audio-ss");
+      const audioLG = document.getElementById("audio-lg");
+      const audioSO = document.getElementById("audio-so");
+      const audioOT = document.getElementById("audio-ot");
+      const audioVal = document.getElementById("audio-value");
+      const avModelsInput = document.getElementById("av-models-sold");
+      const haModelsInput = document.getElementById("ha-models-input");
+      console.log('avModelsInput element:', avModelsInput); // Debug log
+      console.log('haModelsInput element:', haModelsInput); // Debug log
+
+      // Calculations
+      const updateTotals = () => {
+        const pVal = Object.values(state.panelValues).reduce(
+          (a, b) => a + (parseInt(b) || 0),
+          0,
+        );
+        state.avValue = pVal + (parseInt(audioVal.value) || 0);
+
+        state.haValue = Object.values(state.haValues).reduce(
+          (a, b) => a + (parseInt(b) || 0),
+          0,
+        );
+
+      };
+
+      // Render Tables
+      MODELS.forEach((m, i) => {
+        const row = document.createElement("tr");
+        row.innerHTML = `
+          <td>${m}</td>
+          <td class="bg-highlight"><input type="number" data-model="${m}" data-field="ss" class="input-highlight" value="0"></td>
+          <td><input type="number" data-model="${m}" data-field="so" value="0"></td>
+          <td><input type="number" data-model="${m}" data-field="pa" value="0"></td>
+          <td><input type="number" data-model="${m}" data-field="ot" value="0"></td>
+          <td><input type="number" data-model="${m}" data-field="value" placeholder="₹"></td>
+        `;
+        panelBody.appendChild(row);
+      });
+
+      HA_CATEGORIES.forEach((h, i) => {
+        const row = document.createElement("tr");
+        row.innerHTML = `
+          <td>${h}</td>
+          <td class="bg-highlight"><input type="number" data-cat="${h}" data-field="ss" class="input-highlight" value="0"></td>
+          <td><input type="number" data-cat="${h}" data-field="lg" value="0"></td>
+          <td><input type="number" data-cat="${h}" data-field="go" value="0"></td>
+          <td><input type="number" data-cat="${h}" data-field="ot" value="0"></td>
+          <td><input type="number" data-cat="${h}" data-field="value" placeholder="₹"></td>
+        `;
+        haBody.appendChild(row);
+      });
+
+      // Events
+      document.addEventListener("input", (e) => {
+        const el = e.target;
+        if (el.dataset.model) {
+          if (el.dataset.field === "value")
+            state.panelValues[el.dataset.model] = el.value;
+          else state.panel[el.dataset.model][el.dataset.field] = el.value;
+        } else if (el.dataset.cat) {
+          if (el.dataset.field === "value")
+            state.haValues[el.dataset.cat] = el.value;
+          else state.ha[el.dataset.cat][el.dataset.field] = el.value;
+        }
+        updateTotals();
+      });
+
+      [
+        audioSS, audioLG, audioSO, audioOT, audioVal,
+      ].forEach((el) => {
+        el.addEventListener("input", () => {
+          state.audio = {
+            ss: audioSS.value,
+            lg: audioLG.value,
+            so: audioSO.value,
+            ot: audioOT.value,
+          };
+          state.audioValue = audioVal.value;
+          state.avModels = selectedAvModels.join('\n');
+          state.haModels = selectedHaModels.join('\n');
+          updateTotals();
+        });
+      });
+
+      // Handle input changes for datalist inputs
+      haModelsInput.addEventListener("input", () => {
+        state.haModels = getSelectedOptions(haModelsInput);
+      });
+
+      // Handle input changes for AV and HA models
+      [avModelsInput, haModelsInput].forEach((element) => {
+        element.addEventListener('input', () => {
+          if (element === avModelsInput) {
+            state.avModels = selectedAvModels.join('\n');
+          } else {
+            state.haModels = selectedHaModels.join('\n');
+          }
+        });
+      });
+
+      // Handle datalist selection and add button for multiple options
+      let selectedAvModels = [];
+      let selectedHaModels = [];
+
+      const updateSelectedAvModelsDisplay = () => {
+        const displayElement = document.getElementById('selected-av-models-list');
+        displayElement.textContent = selectedAvModels.length > 0 ? selectedAvModels.join(', ') : 'None';
+        state.avModels = selectedAvModels.join('\n');
+      };
+
+      const updateSelectedHaModelsDisplay = () => {
+        const displayElement = document.getElementById('selected-models-list');
+        displayElement.textContent = selectedHaModels.length > 0 ? selectedHaModels.join(', ') : 'None';
+        state.haModels = selectedHaModels.join('\n');
+      };
+
+      const addAvModelToList = (model) => {
+        console.log('addAvModelToList called with:', model); // Debug log
+        const trimmedModel = model.trim();
+        console.log('Trimmed AV model:', trimmedModel); // Debug log
+        if (trimmedModel && !selectedAvModels.includes(trimmedModel)) {
+          console.log('Adding AV model to list'); // Debug log
+          selectedAvModels.push(trimmedModel);
+          updateSelectedAvModelsDisplay();
+          avModelsInput.value = ''; // Clear input after adding
+          console.log('AV Model added successfully'); // Debug log
+        } else {
+          console.log('AV Model not added - either empty or already exists'); // Debug log
+        }
+      };
+
+      const addHaModelToList = (model) => {
+        console.log('addHaModelToList called with:', model); // Debug log
+        const trimmedModel = model.trim();
+        console.log('Trimmed HA model:', trimmedModel); // Debug log
+        if (trimmedModel && !selectedHaModels.includes(trimmedModel)) {
+          console.log('Adding HA model to list'); // Debug log
+          selectedHaModels.push(trimmedModel);
+          updateSelectedHaModelsDisplay();
+          haModelsInput.value = ''; // Clear input after adding
+          console.log('HA Model added successfully'); // Debug log
+        } else {
+          console.log('HA Model not added - either empty or already exists'); // Debug log
+        }
+      };
+
+      // Handle HA datalist selection
+      haModelsInput.addEventListener("change", (e) => {
+        const value = e.target.value.trim();
+        if (value) {
+          addHaModelToList(value);
+        }
+      });
+
+      // Handle AV add button click
+      const addAvButton = document.getElementById('add-av-model-btn');
+      if (addAvButton) {
+        console.log('AV Add button found'); // Debug log
+
+        const handleAvAddClick = function(e) {
+          console.log('AV Add button clicked'); // Debug log
+          e.stopPropagation();
+          e.preventDefault();
+
+          // Visual feedback
+          this.style.backgroundColor = '#2563eb';
+          setTimeout(() => { this.style.backgroundColor = ''; }, 200);
+
+          const value = avModelsInput.value.trim();
+          console.log('AV Input value:', value); // Debug log
+
+          if (value) {
+            addAvModelToList(value);
+            console.log('AV Model added, selected models:', selectedAvModels); // Debug log
+          } else {
+            console.log('No AV value to add - showing error'); // Debug log
+            avModelsInput.style.borderColor = 'red';
+            avModelsInput.style.boxShadow = '0 0 0 2px rgba(239, 68, 68, 0.2)';
+            setTimeout(() => {
+              avModelsInput.style.borderColor = '';
+              avModelsInput.style.boxShadow = '';
+            }, 1000);
+          }
+        };
+
+        addAvButton.addEventListener('click', handleAvAddClick);
+        console.log('AV Event listeners attached'); // Debug log
+      } else {
+        console.error('AV Add button not found!'); // Debug log
+      }
+
+      // Handle HA add button click
+      const addHaButton = document.getElementById('add-ha-model-btn');
+      if (addHaButton) {
+        console.log('HA Add button found'); // Debug log
+
+        const handleHaAddClick = function(e) {
+          e.stopPropagation();
+          e.preventDefault();
+
+          // Visual feedback
+          this.style.backgroundColor = '#2563eb';
+          setTimeout(() => { this.style.backgroundColor = ''; }, 200);
+
+          const value = haModelsInput.value.trim();
+          if (value) {
+            addHaModelToList(value);
+          } else {
+            haModelsInput.style.borderColor = 'red';
+            haModelsInput.style.boxShadow = '0 0 0 2px rgba(239, 68, 68, 0.2)';
+            setTimeout(() => {
+              haModelsInput.style.borderColor = '';
+              haModelsInput.style.boxShadow = '';
+            }, 1000);
+          }
+        };
+
+        addHaButton.addEventListener('click', handleHaAddClick);
+        console.log('HA Event listeners attached'); // Debug log
+      } else {
+        console.error('HA Add button not found!'); // Debug log
+      }
+
+      // Handle AV datalist selection
+      avModelsInput.addEventListener("change", (e) => {
+        const value = e.target.value.trim();
+        if (value) {
+          addAvModelToList(value);
+        }
+      });
+
+      // Allow Enter key to add AV model
+      avModelsInput.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          const value = avModelsInput.value.trim();
+          if (value) {
+            addAvModelToList(value);
+          }
+        }
+      });
+
+      // Allow Enter key to add HA model
+      haModelsInput.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          const value = haModelsInput.value.trim();
+          if (value) {
+            addHaModelToList(value);
+          }
+        }
+      });
+
+      // Clear selected models on clear data
+      const clearDataFunction = () => {
+        selectedModels = [];
+        haModelsInput.value = '';
+        state.haModels = '';
+      };
+
+      // Data Persistence
+      const save = () => {
+        const stored = localStorage.getItem(getKey());
+        const data = stored ? JSON.parse(stored) : [];
+        const today = getTodayStr();
+        const entry = { date: today, ...state };
+        const idx = data.findIndex((d) => d.date === today);
+        if (idx >= 0) data[idx] = entry;
+        else data.push(entry);
+        localStorage.setItem(getKey(), JSON.stringify(data));
+      };
+
+      const load = () => {
+        const stored = localStorage.getItem(getKey());
+        if (!stored) return;
+        const data = JSON.parse(stored);
+        const today = data.find((d) => d.date === getTodayStr());
+        if (!today) return;
+
+        state = today;
+        MODELS.forEach((m) => {
+          const row = Array.from(panelBody.rows).find(
+            (r) => r.cells[0].textContent === m,
+          );
+          if (!row) return;
+          row.cells[1].firstChild.value = today.panel[m].ss;
+          row.cells[2].firstChild.value = today.panel[m].so;
+          row.cells[3].firstChild.value = today.panel[m].pa;
+          row.cells[4].firstChild.value = today.panel[m].ot;
+          row.cells[5].firstChild.value = today.panelValues[m] || "";
+        });
+        HA_CATEGORIES.forEach((h) => {
+          const row = Array.from(haBody.rows).find(
+            (r) => r.cells[0].textContent === h,
+          );
+          if (!row) return;
+          row.cells[1].firstChild.value = today.ha[h].ss;
+          row.cells[2].firstChild.value = today.ha[h].lg;
+          row.cells[3].firstChild.value = today.ha[h].go;
+          row.cells[4].firstChild.value = today.ha[h].ot;
+          row.cells[5].firstChild.value = today.haValues[h] || "";
+        });
+        audioSS.value = today.audio.ss;
+        audioLG.value = today.audio.lg;
+        audioSO.value = today.audio.so;
+        audioOT.value = today.audio.ot;
+        audioVal.value = today.audioValue || "";
+        // For AV models, restore selected models
+        if (today.avModels) {
+          selectedAvModels = today.avModels.split('\n').filter(m => m.trim());
+          updateSelectedAvModelsDisplay();
+        } else {
+          selectedAvModels = [];
+          updateSelectedAvModelsDisplay();
+        }
+
+        // For HA models, restore selected models and update display
+        if (today.haModels) {
+          selectedHaModels = today.haModels.split('\n').filter(m => m.trim());
+          updateSelectedHaModelsDisplay();
+        } else {
+          selectedHaModels = [];
+          updateSelectedHaModelsDisplay();
+        }
+        updateTotals();
+      };
+
+      // Report Generation
+      const getReport = () => {
+        save(); // Save current state first
+        const data = JSON.parse(localStorage.getItem(getKey()) || "[]");
+        const mtd = {
+          panel: {},
+          audio: { ss: 0, lg: 0, so: 0, ot: 0 },
+          ha: {},
+          avVal: 0,
+          haVal: 0,
+        };
+        MODELS.forEach((m) => (mtd.panel[m] = { ss: 0, so: 0, pa: 0, ot: 0 }));
+        HA_CATEGORIES.forEach(
+          (h) => (mtd.ha[h] = { ss: 0, lg: 0, go: 0, ot: 0 }),
+        );
+
+        data.forEach((d) => {
+          MODELS.forEach((m) => {
+            mtd.panel[m].ss += parseInt(d.panel[m]?.ss || 0);
+            mtd.panel[m].so += parseInt(d.panel[m]?.so || 0);
+            mtd.panel[m].pa += parseInt(d.panel[m]?.pa || 0);
+            mtd.panel[m].ot += parseInt(d.panel[m]?.ot || 0);
+          });
+          mtd.audio.ss += parseInt(d.audio?.ss || 0);
+          mtd.audio.lg += parseInt(d.audio?.lg || 0);
+          mtd.audio.so += parseInt(d.audio?.so || 0);
+          mtd.audio.ot += parseInt(d.audio?.ot || 0);
+          HA_CATEGORIES.forEach((h) => {
+            mtd.ha[h].ss += parseInt(d.ha[h]?.ss || 0);
+            mtd.ha[h].lg += parseInt(d.ha[h]?.lg || 0);
+            mtd.ha[h].go += parseInt(d.ha[h]?.go || 0);
+            mtd.ha[h].ot += parseInt(d.ha[h]?.ot || 0);
+          });
+          mtd.avVal += parseInt(d.avValue || 0);
+          mtd.haVal += parseInt(d.haValue || 0);
+        });
+
+        const dateStr = getTodayDate().toLocaleDateString("en-GB", {
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit",
+        });
+        
+        let tSS = 0, tSO = 0, tPA = 0, tOT = 0;
+        Object.values(state.panel).forEach((v) => {
+          tSS += parseInt(v.ss || 0);
+          tSO += parseInt(v.so || 0);
+          tPA += parseInt(v.pa || 0);
+          tOT += parseInt(v.ot || 0);
+        });
+
+        let mSS = 0, mSO = 0, mPA = 0, mOT = 0;
+        Object.values(mtd.panel).forEach((v) => {
+          mSS += v.ss;
+          mSO += v.so;
+          mPA += v.pa;
+          mOT += v.ot;
+        });
+
+        let hSS = 0, hLG = 0, hGO = 0, hOT = 0;
+        Object.values(state.ha).forEach((v) => {
+          hSS += parseInt(v.ss || 0);
+          hLG += parseInt(v.lg || 0);
+          hGO += parseInt(v.go || 0);
+          hOT += parseInt(v.ot || 0);
+        });
+
+        let mhSS = 0, mhLG = 0, mhGO = 0, mhOT = 0;
+        Object.values(mtd.ha).forEach((v) => {
+          mhSS += v.ss;
+          mhLG += v.lg;
+          mhGO += v.go;
+          mhOT += v.ot;
+        });
+
+        let txt = `*AV SALES REPORT*\r\nDate       : ${dateStr}\r\nStore Name : M'lore Digital Matrix\r\nSEC Name   : Durga Prasad D Shetty\r\n\r\n---------------------------------\r\n\r\n*PANEL SALES – FTD*\r\n                    SS  SO  PA  OT\r\n`;
+        MODELS.forEach((m) => {
+          const d = state.panel[m];
+          txt += `${pad(m, 15)} ${fmt(d.ss)}   ${fmt(d.so)}   ${fmt(d.pa)}   ${fmt(d.ot)}\r\n`;
+        });
+        txt += `---------------------------------\r\nTotal              ${fmt(tSS)}   ${fmt(tSO)}   ${fmt(tPA)}   ${fmt(tOT)}\r\n---------------------------------\r\n\r\n*PANEL SALES – MTD*\r\n                    SS  SO  PA  OT\r\n`;
+        MODELS.forEach((m) => {
+          const d = mtd.panel[m];
+          txt += `${pad(m, 15)} ${fmt(d.ss)}   ${fmt(d.so)}   ${fmt(d.pa)}   ${fmt(d.ot)}\r\n`;
+        });
+        txt += `---------------------------------\r\nTotal              ${fmt(mSS)}   ${fmt(mSO)}   ${fmt(mPA)}   ${fmt(mOT)}\r\n---------------------------------\r\n\r\n*Audio QTY Sales – FTD*\r\n                SS  LG  SO  OT\r\n                ${fmt(state.audio.ss)}   ${fmt(state.audio.lg)}   ${fmt(state.audio.so)}   ${fmt(state.audio.ot)}\r\n\r\n*Audio QTY Sales – MTD*\r\n               SS  LG  SO  OT\r\n               ${fmt(mtd.audio.ss)}   ${fmt(mtd.audio.lg)}   ${fmt(mtd.audio.so)}   ${fmt(mtd.audio.ot)}\r\n---------------------------------\r\n\r\n*VALUE – FTD / MTD*\r\nAV : ${formatNum(state.avValue)} / ${formatNum(mtd.avVal)}\r\n\r\nToday sold models\r\n${state.avModels || "None"}\r\n---------------------------------\r\n\r\n*HA SALES – FTD*\r\n                SS  LG  GO  OT\r\n`;
+        HA_CATEGORIES.forEach((h) => {
+          const d = state.ha[h];
+          txt += `${pad(h, 15)} ${fmt(d.ss)}   ${fmt(d.lg)}   ${fmt(d.go)}   ${fmt(d.ot)}\r\n`;
+        });
+        txt += `---------------------------------\r\nTotal        ${fmt(hSS)}   ${fmt(hLG)}   ${fmt(hGO)}   ${fmt(hOT)}\r\n---------------------------------\r\n\r\n*HA SALES – MTD*\r\n                SS  LG  GO  OT\r\n`;
+        HA_CATEGORIES.forEach((h) => {
+          const d = mtd.ha[h];
+          txt += `${pad(h, 15)} ${fmt(d.ss)}   ${fmt(d.lg)}   ${fmt(d.go)}   ${fmt(d.ot)}\r\n`;
+        });
+        txt += `---------------------------------\r\nTotal        ${fmt(mhSS)}   ${fmt(mhLG)}   ${fmt(mhGO)}   ${fmt(mhOT)}\r\n---------------------------------\r\n\r\n*HA VALUE – MTD*\r\nHA : ${formatNum(state.haValue)} / ${formatNum(mtd.haVal)}\r\n\r\nToday sold categories\r\n${state.haModels || "None"}`;
+
+        document.getElementById("report-text").value = txt;
+        document.getElementById("modal").classList.add("open");
+      };
+
+      // Clear Data Function
+      const clearAllData = () => {
+        if (confirm('Are you sure you want to clear ALL data? This action cannot be undone.')) {
+          // Clear localStorage for this month
+          localStorage.removeItem(getKey());
+
+          // Reset all form fields
+          const inputs = document.querySelectorAll('input');
+          inputs.forEach(input => {
+            if (input.type === 'number') {
+              input.value = '0';
+            } else {
+              input.value = '';
+            }
+          });
+
+          // Clear multi-select dropdowns and datalist inputs
+          const selects = document.querySelectorAll('select[multiple]');
+          selects.forEach(select => {
+            Array.from(select.options).forEach(option => {
+              option.selected = false;
+            });
+          });
+          // Clear datalist inputs and reset selected models
+          const datalistInputs = document.querySelectorAll('input[list], textarea[list]');
+          datalistInputs.forEach(input => {
+            input.value = '';
+          });
+          selectedAvModels = [];
+          selectedHaModels = [];
+          updateSelectedAvModelsDisplay();
+          updateSelectedHaModelsDisplay();
+          selectedModels = [];
+
+          // Reset state
+          state = {
+            panel: {},
+            panelValues: {},
+            audio: { ss: 0, lg: 0, so: 0, ot: 0 },
+            audioValue: 0,
+            ha: {},
+            haValues: {},
+            avValue: 0,
+            haValue: 0,
+            avModels: "",
+            haModels: "",
+          };
+
+          // Reinitialize state arrays
+          MODELS.forEach((m) => {
+            state.panel[m] = { ss: 0, so: 0, pa: 0, ot: 0 };
+            state.panelValues[m] = 0;
+          });
+          HA_CATEGORIES.forEach((h) => {
+            state.ha[h] = { ss: 0, lg: 0, go: 0, ot: 0 };
+            state.haValues[h] = 0;
+          });
+
+          // Update totals
+          updateTotals();
+        }
+      };
+
+      // Modal Handlers
+      document.getElementById("close-modal").onclick = () =>
+        document.getElementById("modal").classList.remove("open");
+      document.getElementById("modal-close-btn").onclick = () =>
+        document.getElementById("modal").classList.remove("open");
+
+      document.getElementById("save-btn").onclick = () => {
+          save();
+          alert('Data saved for today!');
+      };
+      document.getElementById("clear-btn").onclick = clearAllData;
+      document.getElementById("report-btn").onclick = getReport;
+      document.getElementById("copy-btn").onclick = () => {
+        const text = document.getElementById("report-text").value;
+        const copyBtn = document.getElementById("copy-btn");
+        const reportTextarea = document.getElementById("report-text");
+
+        // Check if there's text to copy
+        if (!text.trim()) {
+          alert('No report data to copy. Please generate a report first.');
+          return;
+        }
+
+        // Primary method: Use the existing textarea in the modal
+        try {
+          // Focus and select the text in the existing textarea
+          reportTextarea.focus();
+          reportTextarea.select();
+          reportTextarea.setSelectionRange(0, text.length);
+
+          // Try execCommand on the existing textarea
+          const successful = document.execCommand('copy');
+
+          if (successful) {
+            showSuccess(copyBtn);
+            return;
+          }
+
+          // If execCommand fails, try modern clipboard API
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(() => {
+              showSuccess(copyBtn);
+            }).catch((clipboardErr) => {
+              console.log('Clipboard API failed, trying Web Share');
+              tryWebShare();
+            });
+          } else {
+            console.log('Clipboard API not available');
+            tryWebShare();
+          }
+
+          function tryWebShare() {
+            console.log('Trying Web Share API...');
+            // Fallback: Web Share API for mobile
+            if (navigator.share && navigator.canShare && navigator.canShare({ text: text })) {
+              navigator.share({
+                title: 'AV Sales Report',
+                text: text
+              }).then(() => {
+                console.log('Web Share successful');
+                showSuccess(copyBtn, 'Shared!');
+              }).catch((shareErr) => {
+                console.log('Web Share failed:', shareErr);
+                if (shareErr.name !== 'AbortError') {
+                  manualCopyFallback(reportTextarea, copyBtn);
+                }
+              });
+            } else {
+              console.log('Web Share not available');
+              manualCopyFallback(reportTextarea, copyBtn);
+            }
+          }
+
+        } catch (err) {
+          console.error('Copy failed with error:', err);
+          manualCopyFallback(reportTextarea, copyBtn);
+        }
+      };
+
+      function manualCopyFallback(textarea, copyBtn) {
+        // Focus and select all text in the textarea
+        textarea.focus();
+        textarea.select();
+        textarea.setSelectionRange(0, textarea.value.length);
+
+        // Scroll to top of textarea to show selection
+        textarea.scrollTop = 0;
+
+        // Change button appearance to indicate manual copy mode
+        copyBtn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:0.25rem;"><path d="M12 2v6m0 0v6m0-6h6m-6 0H6"/></svg> Selected`;
+        copyBtn.style.backgroundColor = "hsl(25 95% 53%)";
+        copyBtn.style.color = "white";
+
+        // Show instructions - simpler and clearer
+        alert('📋 Copy Instructions:\n\n✅ Text is now selected in the box above\n\n• Press Ctrl+C (Windows/Linux) or Cmd+C (Mac)\n• Or right-click and choose "Copy"\n\nThen paste it wherever you need!');
+
+        // Reset button after 8 seconds
+        setTimeout(() => {
+          copyBtn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:0.25rem;"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg> Copy Text`;
+          copyBtn.style.backgroundColor = "";
+          copyBtn.style.color = "";
+        }, 8000);
+      }
+
+      function showSuccess(copyBtn, message = 'Copied!') {
+        copyBtn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:0.25rem;"><path d="M20 6 9 17l-5-5"/></svg> ${message}`;
+        setTimeout(() => {
+          copyBtn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:0.25rem;"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg> Copy Text`;
+        }, 2000);
+      }
+
+
+      // Populate multi-select dropdowns and datalists
+      const populateSelect = (elementId, options) => {
+        const element = document.getElementById(elementId);
+        if (element.tagName === 'SELECT') {
+          // Handle select elements
+          options.forEach(option => {
+            const optionElement = document.createElement('option');
+            optionElement.value = option;
+            optionElement.textContent = option;
+            element.appendChild(optionElement);
+          });
+        } else if (element.tagName === 'INPUT' || element.tagName === 'TEXTAREA') {
+          // Handle datalist elements
+          const datalistId = element.getAttribute('list');
+          const datalist = document.getElementById(datalistId);
+          options.forEach(option => {
+            const optionElement = document.createElement('option');
+            optionElement.value = option;
+            datalist.appendChild(optionElement);
+          });
+        }
+      };
+
+      populateSelect('av-models-sold', TV_MODELS_SOLD);
+      populateSelect('ha-models-input', HA_MODELS_SOLD);
+
+      // Section Toggle Functionality
+      document.querySelectorAll('.section-header').forEach(header => {
+        header.addEventListener('click', function() {
+          const section = this.closest('section');
+          const content = section.querySelector('.section-content');
+          const isCollapsed = this.classList.contains('collapsed');
+
+          if (isCollapsed) {
+            // Expand
+            this.classList.remove('collapsed');
+            content.classList.remove('collapsed');
+            content.classList.add('expanded');
+          } else {
+            // Collapse
+            this.classList.add('collapsed');
+            content.classList.remove('expanded');
+            content.classList.add('collapsed');
+          }
+        });
+      });
+
+      // App Init
+      document.getElementById("current-date").textContent =
+        getTodayDate().toLocaleDateString("en-GB", {
+          day: "numeric",
+          month: "short",
+        });
+      load();
+    </script>
+  </body>
+</html>
